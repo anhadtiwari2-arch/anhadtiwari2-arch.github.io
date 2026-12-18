@@ -30,13 +30,15 @@
     <section>
       <p class="hotel">Rixos Bab Al Bahr</p>
       <h1>People Development</h1>
+      <noscript><p>Enable JavaScript to open the training portal.</p></noscript>
       <p id="status" role="status">Opening the training portal…</p>
-      <a id="open" href="https://rixos-training-attendance.atiwari1994.chatgpt.site/" rel="noreferrer">Open training portal</a>
+      <a id="open" href="./" rel="noreferrer">Try again</a>
     </section>
   </main>
   <script>
     const direct = document.getElementById('open');
-    const portal = new URL(direct.href);
+    const portal = new URL('https://rixos-training-attendance.atiwari1994.chatgpt.site/');
+    portal.searchParams.set('entry','github');
     const fragment = new URLSearchParams(location.hash.slice(1));
     const form = fragment.get('form');
     if (form === 'orientation-signature' || form === 'bfh-attendance-confirmation') {
@@ -44,19 +46,23 @@
     }
     direct.hidden = true;
     // Only forward recognised portal fields to the fixed hotel origin.
-    const allowed = new Set(['session','token','trainer','view','month','department','briefing-read','consolidated','evaluationSession','attendanceRecordId','evaluationPass']);
+    const allowed = new Set(['session','token','trainer','view','month','department','subDepartment','briefing-read','consolidated','evaluationSession','attendanceRecordId','evaluationPass']);
     for (const fields of [location.search,location.hash.slice(1)]) {
       for (const [key,value] of new URLSearchParams(fields)) {
         if (allowed.has(key)) portal.searchParams.set(key,value);
       }
     }
-    direct.href = portal.href;
+    direct.href = location.href;
+    direct.addEventListener('click', event => {
+      event.preventDefault();
+      location.reload();
+    });
     const frame = document.createElement('iframe');
     frame.title = 'Rixos Bab Al Bahr training portal';
     frame.referrerPolicy = 'no-referrer';
     frame.allow = 'fullscreen; clipboard-write; web-share; autoplay';
     const timeout = setTimeout(() => {
-      document.getElementById('status').textContent = 'Your browser may need to open the portal directly.';
+      document.getElementById('status').textContent = 'The portal is taking longer to open. Check your connection and try again.';
       direct.hidden = false;
     },10000);
     window.addEventListener('message', event => {
@@ -66,8 +72,20 @@
       frame.className = 'ready';
     });
     window.addEventListener('hashchange', () => location.reload());
-    frame.src = portal.href;
-    document.body.append(frame);
+    // An outdated bookmark opened inside a frame must never create a second portal.
+    if (window.self === window.top) {
+      frame.src = portal.href;
+      document.body.append(frame);
+    } else {
+      clearTimeout(timeout);
+      document.getElementById('status').textContent = 'Open the training portal in your browser.';
+      const standalone = document.createElement('a');
+      standalone.href = location.href;
+      standalone.target = '_blank';
+      standalone.rel = 'noopener noreferrer';
+      standalone.textContent = 'Open portal';
+      direct.replaceWith(standalone);
+    }
   </script>
 </body>
 </html>
