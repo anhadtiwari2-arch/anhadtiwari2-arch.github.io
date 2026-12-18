@@ -37,6 +37,12 @@
   <script>
     const direct = document.getElementById('open');
     const portal = new URL(direct.href);
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    const form = fragment.get('form');
+    if (form === 'orientation-signature' || form === 'bfh-attendance-confirmation') {
+      portal.pathname = '/' + form;
+    }
+    direct.hidden = true;
     // Only forward recognised portal fields to the fixed hotel origin.
     const allowed = new Set(['session','token','trainer','view','month','department','briefing-read','consolidated','evaluationSession','attendanceRecordId','evaluationPass']);
     for (const fields of [location.search,location.hash.slice(1)]) {
@@ -48,9 +54,10 @@
     const frame = document.createElement('iframe');
     frame.title = 'Rixos Bab Al Bahr training portal';
     frame.referrerPolicy = 'no-referrer';
-    frame.allow = 'fullscreen; clipboard-write; web-share';
+    frame.allow = 'fullscreen; clipboard-write; web-share; autoplay';
     const timeout = setTimeout(() => {
-      document.getElementById('status').textContent = 'If the portal is taking longer to load, open it directly below.';
+      document.getElementById('status').textContent = 'Your browser may need to open the portal directly.';
+      direct.hidden = false;
     },10000);
     window.addEventListener('message', event => {
       if (event.source !== frame.contentWindow || event.origin !== portal.origin || event.data !== 'rixos:portal-ready') return;
@@ -58,6 +65,7 @@
       document.getElementById('welcome').hidden = true;
       frame.className = 'ready';
     });
+    window.addEventListener('hashchange', () => location.reload());
     frame.src = portal.href;
     document.body.append(frame);
   </script>
